@@ -1,4 +1,8 @@
 package estados;
 
-public class Estado {
+public interface Estado {
+
+    String getNombre();
+
+    boolean esAutoDetectado();
 }

@@ -28,7 +28,8 @@ public class VentanaPrincipal extends JFrame {
 
         btnRegistrarResultado.addActionListener(e -> {
             VentanaEventos ventanaEventos = new VentanaEventos();
-            ventanaEventos.setVisible(true);
+            // ventanaEventos.setVisible(true);
+            ventanaEventos.opcRegistrarResultadoDeRevisionManual();
         });
 
         btnSalir.addActionListener(e -> dispose());

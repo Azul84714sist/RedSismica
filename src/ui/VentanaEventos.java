@@ -15,7 +15,7 @@ public class VentanaEventos extends JFrame {
     private JTable tablaEventos;
     private JButton btnSeleccionar;
     private DefaultTableModel modelo;
-    private List<EventoSismico> listaEventos; // guardamos los objetos reales
+    private List<EventoSismico> listaEventos;
 
     public VentanaEventos() {
         setTitle("Eventos Sísmicos Detectados");
@@ -23,8 +23,20 @@ public class VentanaEventos extends JFrame {
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
         setLocationRelativeTo(null);
 
+        // 🛑 Importante: Eliminamos la llamada a cargarEventosAutodetectados() de aquí.
         inicializarComponentes();
-        cargarEventosAutodetectados();
+    }
+
+    // 🔹 1. Método público llamado desde la ventana principal
+    public void opcRegistrarResultadoDeRevisionManual() {
+        // 2. Habilita la ventana (la hace visible)
+        habilitarVentana();
+        Gestor gestor = new Gestor();
+        gestor.opcRegistrarResultadoDeRevisionManual(this);
+    }
+
+    public void habilitarVentana() {
+        this.setVisible(true);
     }
 
     private void inicializarComponentes() {
@@ -42,10 +54,8 @@ public class VentanaEventos extends JFrame {
         tablaEventos = new JTable(modelo);
         JScrollPane scroll = new JScrollPane(tablaEventos);
 
-        // 🔹 Botón para seleccionar un evento
         btnSeleccionar = new JButton("Seleccionar Evento");
 
-        // Panel inferior con un solo botón
         JPanel panelInferior = new JPanel();
         panelInferior.add(btnSeleccionar);
 
@@ -66,7 +76,8 @@ public class VentanaEventos extends JFrame {
         btnSeleccionar.addActionListener(e -> seleccionarEvento());
     }
 
-    private void cargarEventosAutodetectados() {
+    // 🔹 Método renombrado y ahora llamado desde opcRegistrarResultadoDeRevisionManual()
+    private void buscarEventosSismicos() {
         modelo.setRowCount(0);
 
         // ✅ Obtenemos los eventos autodetectados desde la base
@@ -74,7 +85,7 @@ public class VentanaEventos extends JFrame {
 
         // ✅ Creamos el gestor y los ordenamos
         Gestor gestor = new Gestor();
-        listaEventos = gestor.ordenarEventosSismicos(eventos);
+        // listaEventos = gestor.ordenarEventosSismicos(eventos);
 
         // ✅ Mostramos en la tabla
         for (EventoSismico e : listaEventos) {
@@ -104,11 +115,32 @@ public class VentanaEventos extends JFrame {
 
         // ✅ Procesar el cambio de estado
         Gestor gestor = new Gestor();
-        gestor.procesarSeleccion(eventoSeleccionado, 1); // ejemplo: analista logueado = 1
+        // gestor.procesarSeleccion(eventoSeleccionado, 1);
 
         // ✅ Mostrar detalles en nueva ventana
         VentanaDetalleEvento detalle = new VentanaDetalleEvento(eventoSeleccionado);
         detalle.setVisible(true);
     }
 
+    public void mostrarEventosEncontrados(List<EventoSismico> eventosSismicos) {
+        modelo.setRowCount(0); // Limpia la tabla
+
+        // 1. Guardar la lista de objetos de dominio para usarla después
+        this.listaEventos = eventosSismicos;
+
+        // 2. Mapear los objetos de dominio al formato de fila (Object[])
+        for (EventoSismico e : this.listaEventos) {
+            Object[] fila = {
+                    e.getFechaHoraOcurrencia(),
+                    e.getValorMagnitud(),
+                    e.getLatitudEpicentro(),
+                    e.getLongitudEpicentro(),
+                    e.getLatitudHipocentro(),
+                    e.getLongitudHipocentro(),
+                    // ✅ Obtiene el nombre del estado delegado
+                    e.getEstado()
+            };
+            modelo.addRow(fila);
+        }
+    }
 }
