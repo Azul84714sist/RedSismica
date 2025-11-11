@@ -1,39 +1,32 @@
 package dominio;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.sql.*;
 
 public class MagnitudRichter {
+    private int idMagnitud;
     private String nombre;
     private String descripcion;
 
-    public MagnitudRichter(String nombre, String descripcion) {
-        this.nombre = nombre;
-        this.descripcion = descripcion;
-    }
+    public String getNombre() { return nombre; }
 
-    public String getNombre() {
-        return nombre;
-    }
+    public static MagnitudRichter obtenerPorId(int id) {
+        MagnitudRichter m = null;
+        String sql = "SELECT * FROM MagnitudRichter WHERE id_magnitud = ?";
 
-    public String getDescripcion() {
-        return descripcion;
-    }
+        try (Connection conn = DriverManager.getConnection("jdbc:sqlite:src/resources/redsismica.db");
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setInt(1, id);
+            ResultSet rs = stmt.executeQuery();
 
-// CHE ESTO no me queda muy claro que funcion cumple pero aca esta lo que me imagino
-    //que podria retornar
-    public double obtenerMagnitudPorValor(double Magnitud){
-
-    return Magnitud;
-    }
-
-//aca hay que implementar mas goroso pero al menos hice las listas donde agregar
-    //las magnitudes pedidas hay que ver en el contexto del ejercio
-    public List<MagnitudRichter> obtenerTodasLasMagnitudes(){
-        List<MagnitudRichter> Magnitudes = new ArrayList<>();
-
-
-        return Magnitudes;
-
+            if (rs.next()) {
+                m = new MagnitudRichter();
+                m.idMagnitud = rs.getInt("id_magnitud");
+                m.nombre = rs.getString("nombre");
+                m.descripcion = rs.getString("descripcion");
+            }
+        } catch (SQLException e) {
+            System.err.println("Error al obtener MagnitudRichter: " + e.getMessage());
+        }
+        return m;
     }
 }

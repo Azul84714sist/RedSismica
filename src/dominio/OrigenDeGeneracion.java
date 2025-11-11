@@ -1,42 +1,32 @@
 package dominio;
 
-import java.util.ArrayList; // Necesario para crear la lista (la implementación concreta)
-import java.util.List;    // Necesario para definir el tipo de retorno
+import java.sql.*;
 
 public class OrigenDeGeneracion {
+    private int idOrigen;
     private String nombre;
     private String descripcion;
 
-    public OrigenDeGeneracion(String nombre, String descripcion) {
-        this.nombre = nombre;
-        this.descripcion = descripcion;
-    }
+    public String getNombre() { return nombre; }
 
-    //aca tengo los 2 get de la clase
-    public String getNombre() {
-        return nombre;
-    }
-    public String getDescripcion() {
-        return descripcion;
-    }
+    public static OrigenDeGeneracion obtenerPorId(int id) {
+        OrigenDeGeneracion o = null;
+        String sql = "SELECT * FROM OrigenDeGeneracion WHERE id_origen = ?";
 
-    //aca tengo el metodo obtenerTodosLosOrigenes que devuleve una lista con elementos
-    //del tipo OrigenDeGeneeracion esta lo basico la creacion,la creacion de la lista
-    // y su retorno como obtener los datos esta a punto de verse???
+        try (Connection conn = DriverManager.getConnection("jdbc:sqlite:src/resources/redsismica.db");
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setInt(1, id);
+            ResultSet rs = stmt.executeQuery();
 
-    public List<OrigenDeGeneracion> obtenerTodosLosOrigenes(){
-        List<OrigenDeGeneracion> listaOrigenes = new ArrayList<>();
-
-
-        return listaOrigenes;
-
-    }
-    //esteEsElOtroMetodo que vamos a tener que meter pila para implementar
-    public List<OrigenDeGeneracion> obtenerOrigenesPorNombre(){
-        List<OrigenDeGeneracion> listaOrigenesNombre = new ArrayList<>();
-
-
-        return listaOrigenesNombre;
-
+            if (rs.next()) {
+                o = new OrigenDeGeneracion();
+                o.idOrigen = rs.getInt("id_origen");
+                o.nombre = rs.getString("nombre");
+                o.descripcion = rs.getString("descripcion");
+            }
+        } catch (SQLException e) {
+            System.err.println("Error al obtener OrigenDeGeneracion: " + e.getMessage());
+        }
+        return o;
     }
 }

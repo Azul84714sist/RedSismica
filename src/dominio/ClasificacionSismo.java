@@ -1,28 +1,34 @@
 package dominio;
 
+import java.sql.*;
+
 public class ClasificacionSismo {
+    private int idClasificacion;
+    private String nombre;
     private double kmProfundidadDesde;
     private double kmProfundidadHasta;
-    private String nombre;
 
-    public ClasificacionSismo(String nombre, double desde, double hasta) {
-        this.nombre = nombre;
-        this.kmProfundidadDesde = desde;
-        this.kmProfundidadHasta = hasta;
-    }
+    public String getNombre() { return nombre; }
 
-    public String getNombre() {
-        return nombre;
-    }
-}//si decido agregar estos dos gets tengo que sacar esta llave
-//yo los agregue pero despues los saque porque no estan escritos en la clase como tal
-/*
-    public double getKmProfundidadDesde() {
-        return kmProfundidadDesde;
-    }
+    public static ClasificacionSismo obtenerPorId(int id) {
+        ClasificacionSismo c = null;
+        String sql = "SELECT * FROM ClasificacionSismo WHERE id_clasificacion = ?";
 
-    public double getKmProfundidadHasta() {
-        return kmProfundidadHasta;
-    }
-}           */
+        try (Connection conn = DriverManager.getConnection("jdbc:sqlite:src/resources/redsismica.db");
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setInt(1, id);
+            ResultSet rs = stmt.executeQuery();
 
+            if (rs.next()) {
+                c = new ClasificacionSismo();
+                c.idClasificacion = rs.getInt("id_clasificacion");
+                c.nombre = rs.getString("nombre");
+                c.kmProfundidadDesde = rs.getDouble("kmProfundidadDesde");
+                c.kmProfundidadHasta = rs.getDouble("kmProfundidadHasta");
+            }
+        } catch (SQLException e) {
+            System.err.println("Error al obtener ClasificacionSismo: " + e.getMessage());
+        }
+        return c;
+    }
+}

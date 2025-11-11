@@ -1,0 +1,9 @@
+<component name="libraryTable">
+  <library name="sqlite-jdbc-3.20.1">
+    <CLASSES>
+      <root url="jar://$PROJECT_DIR$/../../../../../Carpetas A/Azul 2022/AED/rendir/PyCharm Edu 2020.1.1/plugins/svn4idea/lib/sqlite-jdbc-3.20.1.jar!/" />
+    </CLASSES>
+    <JAVADOC />
+    <SOURCES />
+  </library>
+</component>
