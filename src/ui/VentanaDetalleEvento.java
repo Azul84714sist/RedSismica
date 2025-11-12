@@ -82,12 +82,13 @@ public class VentanaDetalleEvento extends JFrame {
 
         panelPrincipal.add(scroll, BorderLayout.CENTER);
 
-        // -------- PANEL INFERIOR: IMÁGENES DE SISMOGRAMAS --------
-        JPanel panelImagenes = new JPanel();
-        panelImagenes.setLayout(new FlowLayout(FlowLayout.CENTER, 15, 10));
+        // -------- PANEL INFERIOR COMBINADO (IMÁGENES + BOTONES) --------
+        JPanel panelInferior = new JPanel(new BorderLayout());
+
+        // Panel de imágenes
+        JPanel panelImagenes = new JPanel(new FlowLayout(FlowLayout.CENTER, 15, 10));
         panelImagenes.setBorder(BorderFactory.createTitledBorder("Sismogramas por Estación"));
 
-// 🔹 Recorremos las estaciones únicas de las series
         java.util.Set<String> estacionesMostradas = new java.util.HashSet<>();
 
         for (SerieTemporal serie : series) {
@@ -97,15 +98,13 @@ public class VentanaDetalleEvento extends JFrame {
             if (!estacionesMostradas.add(codigoEstacion)) continue;
 
             String rutaImagen = "/resources/sismogramas/" + codigoEstacion.toLowerCase() + ".png";
-            ImageIcon icono = null;
+            ImageIcon icono;
             try {
                 icono = new ImageIcon(getClass().getResource(rutaImagen));
             } catch (Exception e) {
-                // Si no existe, usar imagen por defecto
                 icono = new ImageIcon(getClass().getResource("/resources/sismogramas/default.png"));
             }
 
-            // Escalamos para que no sean gigantes
             Image img = icono.getImage().getScaledInstance(250, 150, Image.SCALE_SMOOTH);
             JLabel lbl = new JLabel(new ImageIcon(img));
             lbl.setText(codigoEstacion);
@@ -115,9 +114,34 @@ public class VentanaDetalleEvento extends JFrame {
             panelImagenes.add(lbl);
         }
 
-// Agregamos el panel inferior
-        panelPrincipal.add(panelImagenes, BorderLayout.SOUTH);
+        panelInferior.add(panelImagenes, BorderLayout.CENTER);
 
+        // Panel de botones
+        JPanel panelBotones = new JPanel(new FlowLayout(FlowLayout.CENTER, 15, 10));
+        panelBotones.setBorder(BorderFactory.createTitledBorder("Acciones disponibles"));
+
+        JButton btnVerMapa = new JButton("🗺️ Visualizar en mapa");
+        btnVerMapa.setToolTipText("Ver el evento y las estaciones sismológicas en el mapa");
+
+        JButton btnConfirmar = new JButton("Confirmar evento");
+        JButton btnRechazar = new JButton("Rechazar evento");
+        JButton btnRevisarExperto = new JButton("Solicitar revisión a experto");
+
+        Font fontBotones = new Font("Segoe UI", Font.BOLD, 13);
+        for (JButton b : new JButton[]{btnVerMapa, btnConfirmar, btnRechazar, btnRevisarExperto}) {
+            b.setFont(fontBotones);
+            b.setPreferredSize(new Dimension(200, 40));
+        }
+
+        panelBotones.add(btnVerMapa);
+        panelBotones.add(btnConfirmar);
+        panelBotones.add(btnRechazar);
+        panelBotones.add(btnRevisarExperto);
+
+        panelInferior.add(panelBotones, BorderLayout.SOUTH);
+
+        // Agregamos todo el bloque inferior al panel principal
+        panelPrincipal.add(panelInferior, BorderLayout.SOUTH);
 
         add(panelPrincipal);
     }
