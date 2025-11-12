@@ -156,6 +156,33 @@ public class DatabaseInitializer {
 
             // Relacionar SerieTemporal con Sismografo
             stmt.execute("ALTER TABLE SerieTemporal ADD COLUMN id_sismografo INTEGER;");
+            // Tabla Empleado
+            String sql_empleado = "CREATE TABLE IF NOT EXISTS Empleado (" +
+                    "id_empleado INTEGER PRIMARY KEY AUTOINCREMENT," +
+                    "nombre TEXT NOT NULL," +
+                    "descripcion TEXT" +
+                    ");";
+            stmt.execute(sql_empleado);
+
+            // Tabla Usuario
+            String sql_usuario = "CREATE TABLE IF NOT EXISTS Usuario (" +
+                    "id_usuario INTEGER PRIMARY KEY AUTOINCREMENT," +
+                    "nombre_usuario TEXT NOT NULL UNIQUE," +
+                    "contrasenia TEXT NOT NULL," +
+                    "id_empleado INTEGER NOT NULL," +
+                    "FOREIGN KEY (id_empleado) REFERENCES Empleado(id_empleado)" +
+                    ");";
+            stmt.execute(sql_usuario);
+
+            // Tabla Sesion
+            String sql_sesion = "CREATE TABLE IF NOT EXISTS Sesion (" +
+                    "id_sesion INTEGER PRIMARY KEY AUTOINCREMENT," +
+                    "fecha_hora_inicio TEXT DEFAULT (datetime('now'))," +
+                    "fecha_hora_fin TEXT," +
+                    "id_usuario INTEGER NOT NULL," +
+                    "FOREIGN KEY (id_usuario) REFERENCES Usuario(id_usuario)" +
+                    ");";
+            stmt.execute(sql_sesion);
 
 
             System.out.println("Estructura de la base de datos creada con éxito.");
@@ -218,7 +245,18 @@ public class DatabaseInitializer {
             stmt.executeUpdate("INSERT OR IGNORE INTO DetalleMuestraSismica VALUES (7, 4, 1, 0.50);");
             stmt.executeUpdate("INSERT OR IGNORE INTO DetalleMuestraSismica VALUES (8, 4, 2, 11.5);");
 
-            // ----------------------------------------------------
+            // Empleados
+            stmt.executeUpdate("INSERT OR IGNORE INTO Empleado VALUES (1, 'Analista Juan Pérez', 'Analista en Sismos');");
+            stmt.executeUpdate("INSERT OR IGNORE INTO Empleado VALUES (2, 'Supervisora Laura Gómez', 'Analista Experta');");
+
+            // Usuarios
+            stmt.executeUpdate("INSERT OR IGNORE INTO Usuario VALUES (1, 'juanperez', '1234', 1);");
+            stmt.executeUpdate("INSERT OR IGNORE INTO Usuario VALUES (2, 'lauragomez', 'abcd', 2);");
+
+            // ✅ Correcto
+            stmt.executeUpdate("INSERT OR IGNORE INTO Sesion VALUES (1, datetime('now', '-10 minutes'), NULL, 1);");
+
+                    // ----------------------------------------------------
             // 4. EVENTOS DE PRUEBA
             // ----------------------------------------------------
 
